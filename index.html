@@ -354,13 +354,33 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       chips.forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
       state.amount = v >= 100 ? v : 0; updateSum();
     });
+    var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScELYAKGuV1QVHlFqXfZY-eWQaeCofj26kfkASegrrvblW7EQ/formResponse";
     $("join-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var msg = $("msg"), name = $("name").value.trim().slice(0, 40), anon = $("anon").checked;
       msg.className = "msg";
       if (!anon && !name) { msg.className = "msg err"; msg.textContent = "Írd be a neved, vagy jelöld be a névtelen szereplést."; return; }
       if (!state.amount) { msg.className = "msg err"; msg.textContent = "Válassz összeget, legalább 100 Ft-ot futásonként."; return; }
-      msg.textContent = "A csatlakozás hamarosan nyílik. Addig is: a kampányoldalon közvetlenül is lehet adományozni.";
+      var email = $("email").value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(email)) { msg.className = "msg err"; msg.textContent = "Írd be az e-mail címedet, hogy tudjunk jelentkezni."; return; }
+      if (!$("consent").checked) { msg.className = "msg err"; msg.textContent = "A beküldéshez jelöld be a hozzájárulást."; return; }
+      var fd = new URLSearchParams();
+      fd.set("entry.1507104105", name || "(névtelen)");
+      fd.set("entry.2030379210", email);
+      fd.set("entry.2096949363", state.mode === "follow" ? "Zsolt futásaihoz adományokkal csatlakozom" : "Magam is futok");
+      fd.set("entry.2028989613", String(state.runs));
+      fd.set("entry.155910619", String(state.amount));
+      fd.set("entry.1675714962", anon ? "igen" : "nem");
+      fd.set("entry.704540170", "igen");
+      var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+      fetch(FORM_URL, { method: "POST", mode: "no-cors", body: fd }).then(function () {
+        msg.textContent = "Köszönjük, megkaptuk a vállalásodat! E-mailben jelentkezünk, és megírjuk, hogyan utalhatod át az összeget a kampány számlájára.";
+        $("name").value = ""; $("email").value = ""; $("anon").checked = false; $("consent").checked = false;
+        setTimeout(sendHeight, 50);
+      }).catch(function () {
+        msg.className = "msg err"; msg.textContent = "Nem sikerült elküldeni. Próbáld újra egy perc múlva.";
+      }).then(function () { btn.disabled = false; });
+      return;
       $("name").value = ""; $("anon").checked = false;
     });
     applyMode();
