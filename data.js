@@ -72,7 +72,8 @@ function pct(a, b) { return b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 
 
 /* A kezdeményező sora, és hogy egy adott embernek hány futása van lefutva. */
 function ownOf(pledges) { return pledges.filter(function (p) { return p.own; })[0] || pledges[0]; }
-function doneOf(p, own) { return Math.min(p.follows ? own.done : p.done, p.runs); }
+function runnersDone(pledges) { return pledges.reduce(function (t, p) { return t + (p.follows ? 0 : (p.done || 0)); }, 0); }
+function doneOf(p, total) { return Math.min(p.follows ? total : p.done, p.runs); }
 
 /*
   Összesítés a mutatókhoz. A feloldott pénz mindenkinél a saját (támogatónál a kezdeményező)
@@ -80,7 +81,7 @@ function doneOf(p, own) { return Math.min(p.follows ? own.done : p.done, p.runs)
   hogy a támogatók ne számítsanak duplán.
 */
 function summarize(pledges) {
-  var own = ownOf(pledges);
+  var own = runnersDone(pledges);
   var s = { pledged: 0, unlocked: 0, paid: 0, runsPledged: 0, runsDone: 0, km: 0, runners: 0, followers: 0, people: pledges.length };
   pledges.forEach(function (p) {
     var done = doneOf(p, own);

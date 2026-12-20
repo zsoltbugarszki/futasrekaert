@@ -109,7 +109,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 var(-
     <div class="dots" id="dots" aria-hidden="true"></div>
     <div class="cap legend">
       <span class="pd" style="--sw:var(--people)"><b id="n-runners">8</b> futó</span>
-      <span class="pr"><b id="n-followers">4</b> támogató, aki Zsolt futásaihoz adományokkal csatlakozik</span>
+      <span class="pr"><b id="n-followers">4</b> támogató, aki a futókhoz adományokkal csatlakozik</span>
     </div>
   </section>
 </main>
@@ -164,7 +164,7 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       <legend>Hogyan csatlakozol?</legend>
       <div class="modes">
         <label class="mode on"><input type="radio" name="mode" value="run" checked><span><b>Magam is futok</b><small>Magam is futok és felajánlást teszek.</small></span></label>
-        <label class="mode"><input type="radio" name="mode" value="follow"><span><b>Zsolt futásaihoz adományokkal csatlakozom</b><small>Az ő lefutott futásai oldják fel a vállalásomat.</small></span></label>
+        <label class="mode"><input type="radio" name="mode" value="follow"><span><b>Futókhoz adományokkal csatlakozom</b><small>A futások oldják fel a vállalásomat.</small></span></label>
       </div>
     </fieldset>
     <div class="field wide">
@@ -249,7 +249,7 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
   }
 
   function render(animate) {
-    var s = summarize(PL), own = ownOf(PL);
+    var s = summarize(PL), own = runnersDone(PL);
     $("money-pledged").textContent = ft(s.pledged);
     $("money-unlocked").textContent = ft(s.unlocked);
     $("money-paid").textContent = ft(s.paid);
@@ -288,13 +288,13 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       var li = document.createElement("li"); li.className = "row" + (p.own ? " own" : "");
       var who = document.createElement("div"); who.className = "who";
       var nm = document.createElement("b"); nm.textContent = p.name;
-      var sub = document.createElement("span"); sub.textContent = p.follows ? "Zsolt futásaihoz: " + p.runs + " × " + ft(p.amount) : p.runs + " futás × " + ft(p.amount);
+      var sub = document.createElement("span"); sub.textContent = p.follows ? "Futókhoz: " + p.runs + " × " + ft(p.amount) : p.runs + " futás × " + ft(p.amount);
       who.appendChild(nm); who.appendChild(sub);
       var prog = document.createElement("div"); prog.className = "prog";
       var bar = document.createElement("div"); bar.className = "bar";
       var fill = document.createElement("i"); fill.className = "solid"; fill.style.setProperty("--c", "var(--money)"); fill.style.width = pct(done, p.runs) + "%"; fill.style.transition = "none";
       bar.appendChild(fill);
-      var cap = document.createElement("span"); cap.textContent = (p.follows ? "Zsolt futásaiból lefutva " : "lefutva ") + done + " / " + p.runs + " · befizetve " + ft(p.paid);
+      var cap = document.createElement("span"); cap.textContent = (p.follows ? "feloldva " : "lefutva ") + done + " / " + p.runs + " · befizetve " + ft(p.paid);
       prog.appendChild(bar); prog.appendChild(cap);
       var tot = document.createElement("div"); tot.className = "tot"; tot.textContent = ft(p.runs * p.amount);
       li.appendChild(who); li.appendChild(prog); li.appendChild(tot);
@@ -331,8 +331,8 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       $("sum-total").textContent = state.amount ? ft(state.runs * state.amount) : "?";
     }
     function applyMode() {
-      var follow = state.mode === "follow", cap = follow ? ownOf(PL).runs : 50;
-      $("runs-lab").textContent = follow ? "Zsolt hány futásához csatlakozol?" : "Hány futással támogatod?";
+      var follow = state.mode === "follow", cap = 50;
+      $("runs-lab").textContent = "Hány futással támogatod?";
       $("runs").max = cap;
       if (state.runs > cap) { state.runs = cap; $("runs").value = cap; }
       Array.prototype.forEach.call(document.querySelectorAll(".mode"), function (l) { l.classList.toggle("on", l.querySelector("input").checked); });
@@ -367,7 +367,7 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       var fd = new URLSearchParams();
       fd.set("entry.1507104105", name || "(névtelen)");
       fd.set("entry.2030379210", email);
-      fd.set("entry.2096949363", state.mode === "follow" ? "Zsolt futásaihoz adományokkal csatlakozom" : "Magam is futok");
+      fd.set("entry.2096949363", state.mode === "follow" ? "Futókhoz adományokkal csatlakozom" : "Magam is futok");
       fd.set("entry.2028989613", String(state.runs));
       fd.set("entry.155910619", String(state.amount));
       fd.set("entry.1675714962", anon ? "igen" : "nem");
