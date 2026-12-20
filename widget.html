@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rékáért futok állás</title>
+<meta name="claude:search" content="Kis, kattintható állás-sáv egy adománygyűjtő kampányhoz: egy háromrétegű sáv mutatja a vállalt, lefutott és befizetett pénzt, mellette a futások és a futók száma, és egy Csatlakozom link. Weboldalba ágyazásra szánt, világos és sötét témával.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Kis állás-sáv a WordPress oldalra. A színek és betűk ugyanazok, mint az index.html tetején; a háttér átlátszóra állítható. */
+:root{--bg:#f3f6f5;--card:#fff;--ink:#12302f;--muted:#566d6b;--line:#d8e2e0;--track:#e3ebe9;--money:#c9791a;--money-mid:#e2a65a;--money-soft:#efc58d;--run:#0f7f7b;--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Source Sans 3",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c1b;--card:#152927;--ink:#e8f2f0;--muted:#9db5b2;--line:#28423f;--track:#223b38;--money:#f0a64a;--money-mid:#b07c33;--money-soft:#7a5a2c;--run:#3fc4bd;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1c1b;--card:#152927;--ink:#e8f2f0;--muted:#9db5b2;--line:#28423f;--track:#223b38;--money:#f0a64a;--money-mid:#b07c33;--money-soft:#7a5a2c;--run:#3fc4bd;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--ink);font:400 1rem/1.4 var(--body)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.w{display:flex;flex-direction:column;gap:14px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--money);border-radius:14px;padding:16px 20px 18px;max-width:760px;margin:0 auto}
+.w:hover .go{text-decoration:underline}
+.w:focus-visible{outline:3px solid var(--run);outline-offset:3px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.head strong{font:700 1.5rem/1.1 var(--display)}
+.go{font-weight:600;color:var(--run)}
+.demo{font-size:.75rem;font-weight:600;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.bar{position:relative;height:16px;border-radius:999px;background:var(--track);overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.soft{background:var(--money-soft)}.mid{background:var(--money-mid)}.solid{background:var(--money)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.9375rem;color:var(--muted)}
+.stats span{display:flex;align-items:center;gap:8px}
+.stats span[style]::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--sw);flex:none}
+.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<a class="w" id="w" href="index.html" target="_blank" rel="noopener" aria-label="Rékáért futok, a teljes oldal megnyitása">
+  <div class="head">
+    <strong>Rékáért futok</strong>
+    <span class="go">Csatlakozom →</span>
+  </div>
+  <div class="bar" role="progressbar" id="bar" aria-label="Vállalt, lefutott és befizetett összeg a célhoz képest" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52">
+    <i class="soft" id="b-soft"></i><i class="mid" id="b-mid"></i><i class="solid" id="b-solid"></i>
+  </div>
+  <div class="stats">
+    <span style="--sw:var(--money)"><b id="s-paid">163 500 Ft</b> befizetve</span>
+    <span style="--sw:var(--money-mid)"><b id="s-unlocked">166 000 Ft</b> lefutva</span>
+    <span style="--sw:var(--money-soft)"><b id="s-pledged">519 500 Ft</b> vállalva</span>
+  </div>
+  <div class="stats">
+    <span><b id="s-runs">53 / 202</b> futás</span>
+    <span><b id="s-km">301 km</b></span>
+    <span><b id="s-runners">8</b> futó</span>
+    <span><b id="s-followers">4</b> támogató</span>
+    <span class="demo" id="demo">Minta adatok</span>
+  </div>
+</a>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function sendHeight() {
+    if (parent !== window) parent.postMessage({ type: "futasrekaert-height", height: document.documentElement.scrollHeight }, "*");
+  }
+  addEventListener("load", sendHeight); addEventListener("resize", sendHeight);
+
+  loadData().then(function (d) {
+    var C = d.config, s = summarize(d.pledges);
+    $("w").href = C.pageUrl;
+    $("s-paid").textContent = ft(s.paid);
+    $("s-unlocked").textContent = ft(s.unlocked);
+    $("s-pledged").textContent = ft(s.pledged);
+    $("s-runs").textContent = fmt(s.runsDone) + " / " + fmt(s.runsPledged);
+    $("s-km").textContent = fmt(s.km) + " km";
+    $("s-runners").textContent = s.runners;
+    $("s-followers").textContent = s.followers;
+    $("demo").hidden = !C.demo;
+    var soft = pct(s.pledged, C.moneyGoal), mid = pct(s.unlocked, C.moneyGoal), solid = pct(s.paid, C.moneyGoal);
+    $("bar").setAttribute("aria-valuenow", Math.round(soft));
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      $("b-soft").style.width = soft + "%"; $("b-mid").style.width = mid + "%"; $("b-solid").style.width = solid + "%";
+    }); });
+    sendHeight();
+  });
+})();
+</script>
+</body>
+</html>

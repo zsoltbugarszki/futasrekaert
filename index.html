@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rékáért futok</title>
+<meta name="claude:search" content="Egyoldalas támogatási mérő: bemutatkozás fotóval, három nagy mutató (vállalt, lefutott és befizetett pénz, futások, futók száma), csatlakozási űrlap szabadon választható futásszámmal és összeggel, és a futók vállalásainak listája. Világos és sötét téma, minta adatokkal. Futásos adománygyűjtő vállalás.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Elrendezés: bemutatkozás fotóval, három egyforma mutató, csatlakozás, vállalások listája. Színek és betűk csak itt cserélendők. */
+:root{--bg:#f3f6f5;--card:#fff;--ink:#12302f;--muted:#566d6b;--line:#d8e2e0;--track:#e3ebe9;--money:#c9791a;--money-mid:#e2a65a;--money-soft:#efc58d;--run:#0f7f7b;--people:#5a57c9;--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Source Sans 3",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c1b;--card:#152927;--ink:#e8f2f0;--muted:#9db5b2;--line:#28423f;--track:#223b38;--money:#f0a64a;--money-mid:#b07c33;--money-soft:#7a5a2c;--run:#3fc4bd;--people:#a09ef2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1c1b;--card:#152927;--ink:#e8f2f0;--muted:#9db5b2;--line:#28423f;--track:#223b38;--money:#f0a64a;--money-mid:#b07c33;--money-soft:#7a5a2c;--run:#3fc4bd;--people:#a09ef2;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 var(--body)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 48px;display:flex;flex-direction:column;gap:24px}
+.demo{font-size:.8125rem;font-weight:600;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:3px 12px;white-space:nowrap;align-self:flex-start}
+.hero{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:28px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;border-radius:12px;background:var(--track)}
+.hero h1{margin:0 0 12px;font:700 clamp(2rem,6vw,2.75rem)/1.05 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.hero p{margin:0 0 12px;max-width:34em}
+.deal{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:16px!important;padding:12px 16px;border-radius:12px;background:var(--track);font:600 1.0625rem/1.3 var(--body);color:var(--muted)}
+.deal b{font:700 1.5rem/1.1 var(--display);color:var(--money);font-variant-numeric:tabular-nums}
+.hero.nophoto{grid-template-columns:1fr}
+@media (max-width:640px){.hero{grid-template-columns:1fr;padding:16px}.hero img{aspect-ratio:1/1;object-position:50% 20%}.deal b,.sum b{font-size:1.25rem}}
+</style>
+<div class="wrap">
+<span class="demo" id="demo">Látványterv, minta adatokkal</span>
+
+<header class="hero">
+  <img src="zsolt.jpg" width="900" height="1200" alt="Bugarszki Zsolt futás után egy szingapúri futópályán, a győzelem jelét mutatja" onerror="this.style.display='none';this.parentElement.classList.add('nophoto')">
+  <div>
+    <h1>Rékáért futok</h1>
+    <p>Bugarszki Zsoltnak hívnak, Réka kollégája voltam sok évvel ezelőtt. Most Szingapúrban élek, és nagyon szeretnék Rékával találkozni, amikor hazalátogatok.</p>
+    <p>Az elkövetkező három hónapban érte futok. <span id="own-runs">50</span> futás alkalmával minden egyes futásnál <span id="own-amount">6 000 Ft</span>-ot utalok át a kampány számlájára.</p>
+    <p class="deal"><b id="deal-runs">50</b> futás <span>×</span> <b id="deal-amount">6 000 Ft</b> <span>=</span> <b id="deal-total">300 000 Ft</b></p>
+  </div>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{--c:var(--run);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:20px 22px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card.money{--c:var(--money)}
+.card.people{--c:var(--people)}
+.label{margin:0;font:600 .9375rem/1 var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.big{margin:0;font:700 clamp(2.25rem,6vw,2.875rem)/1 var(--display);color:var(--c);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px}
+.big small{font:600 1.125rem/1 var(--body);color:var(--muted)}
+.bar{position:relative;height:14px;border-radius:999px;background:var(--track);overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.bar .soft{background:var(--money-soft)}
+.bar .mid{background:var(--money-mid)}
+.bar .solid{background:var(--c)}
+.cap{margin:0;color:var(--muted);font-size:.9375rem}
+.cap b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-direction:column;gap:4px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend span::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--sw);flex:none}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots span{width:14px;height:14px;border-radius:50%;background:var(--people)}
+.dots em{font:600 .875rem/14px var(--body);color:var(--muted);font-style:normal}
+.dots span.f{background:transparent;border:2px solid var(--people)}
+.legend .pd::before,.legend .pr::before{border-radius:50%}
+.legend .pr::before{background:transparent;border:2px solid var(--people)}
+</style>
+<main class="grid" aria-label="Hol tartunk">
+  <section class="card money" aria-labelledby="t-money">
+    <h2 class="label" id="t-money">Vállalt pénz</h2>
+    <p class="big"><span id="money-big">519 500</span><small>Ft</small></p>
+    <div class="bar" role="progressbar" id="money-bar" aria-labelledby="t-money" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52">
+      <i class="soft" id="money-soft"></i><i class="mid" id="money-mid"></i><i class="solid" id="money-solid"></i>
+    </div>
+    <div class="cap legend">
+      <span style="--sw:var(--money)"><b id="money-paid">163 500 Ft</b> befizetve</span>
+      <span style="--sw:var(--money-mid)"><b id="money-unlocked">166 000 Ft</b> már lefutva</span>
+      <span style="--sw:var(--money-soft)"><b id="money-pledged">519 500 Ft</b> az összes vállalás</span>
+      <span style="--sw:var(--track)">cél: <b id="money-goal">1 000 000 Ft</b></span>
+    </div>
+  </section>
+
+  <section class="card run" aria-labelledby="t-run">
+    <h2 class="label" id="t-run">Futás</h2>
+    <p class="big"><span id="run-big">53</span><small id="run-of">/ 202 futás</small></p>
+    <div class="bar" role="progressbar" id="run-bar" aria-labelledby="t-run" aria-valuemin="0" aria-valuemax="100" aria-valuenow="26">
+      <i class="solid" id="run-fill"></i>
+    </div>
+    <p class="cap"><b id="km-done">301 km</b> megfutva eddig</p>
+  </section>
+
+  <section class="card people" aria-labelledby="t-people">
+    <h2 class="label" id="t-people">Emberek</h2>
+    <p class="big"><span id="people-big">12</span><small>ember</small></p>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="cap legend">
+      <span class="pd" style="--sw:var(--people)"><b id="n-runners">8</b> futó</span>
+      <span class="pr"><b id="n-followers">4</b> támogató, aki Zsolt futásaihoz adományokkal csatlakozik</span>
+    </div>
+  </section>
+</main>
+
+<style>
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--ink);color:var(--bg);font:600 1.0625rem/1 var(--body);padding:15px 26px;border-radius:999px;text-decoration:none}
+.btn:hover{filter:brightness(1.2)}
+.btn:focus-visible,.alt:focus-visible,.chip:focus-visible,.field input:focus-visible{outline:3px solid var(--run);outline-offset:3px}
+.alt{color:var(--ink);font-weight:600}
+</style>
+<div class="act">
+  <a class="btn" id="join" href="#csatlakozom">Csatlakozom</a>
+  <a class="alt" id="story" href="https://rekameggyogyul.org/">Réka története</a>
+</div>
+
+<style>
+.join{scroll-margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:20px}
+.join h2,.list h2{margin:0;font:700 1.75rem/1.1 var(--display);text-wrap:balance}
+.join .lead{margin:0;max-width:40em;color:var(--muted)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+.field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.field.wide{grid-column:1/-1}
+.field>label,.field>.lab{font-weight:600}
+.field input[type=text],.field input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 14px;width:100%}
+.field input[type=range]{width:100%;accent-color:var(--run)}
+.runs-out{font:700 1.5rem/1 var(--display);color:var(--run);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 1rem/1 var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:10px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--money);border-color:var(--money);color:#fff}
+.sum{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:14px 18px;border-radius:12px;background:var(--track);color:var(--muted);font-weight:600}
+.sum b{font:700 1.5rem/1.1 var(--display);color:var(--money);font-variant-numeric:tabular-nums}
+.check{display:flex;align-items:center;gap:10px;font-weight:400}
+.check input{width:20px;height:20px;accent-color:var(--run)}
+.msg{margin:0;min-height:1.5em;font-weight:600;color:var(--run)}
+.msg.err{color:#c0392b}
+fieldset.field{border:0;padding:0;margin:0}
+fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.mode.on{border-color:var(--run);box-shadow:inset 0 0 0 1px var(--run)}
+.mode input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--run);flex:none}
+.mode b{display:block;font-weight:600}
+.mode small{display:block;color:var(--muted);font-size:.9375rem;line-height:1.35}
+@media (max-width:640px){.join{padding:18px}.form{grid-template-columns:1fr}.sum b{font-size:1.25rem}.modes{grid-template-columns:1fr}}
+</style>
+<section class="join" id="csatlakozom" aria-labelledby="t-join">
+  <h2 id="t-join">Csatlakozom</h2>
+  <p class="lead">Te választod meg, hány futással és futásonként mekkora összeggel támogatod Rékát.</p>
+  <form class="form" id="join-form" novalidate>
+    <fieldset class="field wide">
+      <legend>Hogyan csatlakozol?</legend>
+      <div class="modes">
+        <label class="mode on"><input type="radio" name="mode" value="run" checked><span><b>Magam is futok</b><small>A saját futásaimra vállalok, a saját futásaim oldják fel a pénzt.</small></span></label>
+        <label class="mode"><input type="radio" name="mode" value="follow"><span><b>Zsolt futásaihoz adományokkal csatlakozom</b><small>Az ő lefutott futásai oldják fel a vállalásomat.</small></span></label>
+      </div>
+    </fieldset>
+    <div class="field wide">
+      <label for="name">Neved a listán</label>
+      <input type="text" id="name" maxlength="40" autocomplete="name" placeholder="pl. Minta Anna">
+    </div>
+    <div class="field">
+      <label for="runs" id="runs-lab">Hány futással támogatod?</label>
+      <span class="runs-out" id="runs-out">20 futás</span>
+      <input type="range" id="runs" min="1" max="50" value="20">
+    </div>
+    <div class="field">
+      <span class="lab" id="amount-lab">Mennyivel futásonként?</span>
+      <div class="chips" id="chips" role="group" aria-labelledby="amount-lab">
+        <button type="button" class="chip" data-amount="500" aria-pressed="false">500 Ft</button>
+        <button type="button" class="chip" data-amount="1000" aria-pressed="false">1 000 Ft</button>
+        <button type="button" class="chip" data-amount="2000" aria-pressed="true">2 000 Ft</button>
+        <button type="button" class="chip" data-amount="3000" aria-pressed="false">3 000 Ft</button>
+        <button type="button" class="chip" data-amount="6000" aria-pressed="false">6 000 Ft</button>
+      </div>
+      <input type="number" id="amount-custom" min="100" step="100" inputmode="numeric" placeholder="Más összeg, Ft" aria-label="Más összeg forintban">
+    </div>
+    <p class="sum"><b id="sum-runs">20</b> futás <span>×</span> <b id="sum-amount">2 000 Ft</b> <span>=</span> <b id="sum-total">40 000 Ft</b></p>
+    <div class="field wide">
+      <label class="check" for="anon"><input type="checkbox" id="anon"> Névtelenül szeretnék szerepelni a listán</label>
+    </div>
+    <div class="field wide">
+      <button class="btn" type="submit" style="align-self:flex-start">Beküldöm a vállalásomat</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</section>
+
+<style>
+.list{display:flex;flex-direction:column;gap:14px}
+.list header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 130px;gap:8px 20px;align-items:center;padding:14px 20px}
+.row+.row{border-top:1px solid var(--line)}
+.who{display:flex;flex-direction:column;min-width:0}
+.who b{font-weight:600;overflow-wrap:anywhere}
+.who span{color:var(--muted);font-size:.9375rem;font-variant-numeric:tabular-nums}
+.prog{display:flex;flex-direction:column;gap:6px;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.prog .bar{height:8px}
+.row .tot{font:700 1.25rem/1 var(--display);color:var(--money);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.row.own .who b::after{content:"a kezdeményező";margin-left:8px;font:600 .75rem/1 var(--body);color:var(--run);border:1px solid var(--run);border-radius:999px;padding:2px 8px;vertical-align:2px}
+@media (max-width:640px){.row{grid-template-columns:1fr auto}.prog{grid-column:1/-1;order:3}}
+.note{margin:0;color:var(--muted);font-size:.875rem;max-width:46em}
+.note a{color:var(--ink);font-weight:600}
+</style>
+<section class="list" aria-labelledby="t-list">
+  <header><h2 id="t-list">Csatlakozók vállalásai</h2><span class="demo" id="demo2">Minta adatok</span></header>
+  <ul class="rows" id="rows"></ul>
+</section>
+<p class="note">A mutató a csatlakozók vállalásait követi. A befizetéseket a kampány csapata ellenőrzi, az adomány közvetlenül Réka számlájára érkezik. Közvetlenül <a id="donate" href="https://rekameggyogyul.org/#adomany">a kampányoldalon</a> is lehet adományozni. Frissítve: <span id="updated">2026. december 19.</span></p>
+<p class="note" id="devlinks" hidden>Fejlesztői nézet: <a href="widget.html">a kis állás-sáv, ami a WordPress oldalra kerülne</a></p>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var C, PL;
+
+  function countUp(el, to, animate) {
+    if (reduce || !animate) { el.textContent = fmt(to); return; }
+    var t0 = performance.now(), ms = 1000;
+    (function tick(t) {
+      var k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(to * e);
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  function render(animate) {
+    var s = summarize(PL), own = ownOf(PL);
+    $("money-pledged").textContent = ft(s.pledged);
+    $("money-unlocked").textContent = ft(s.unlocked);
+    $("money-paid").textContent = ft(s.paid);
+    $("run-of").textContent = "/ " + fmt(s.runsPledged) + " futás";
+    $("km-done").textContent = fmt(s.km) + " km";
+
+    var pledgedPct = pct(s.pledged, C.moneyGoal), unlockedPct = pct(s.unlocked, C.moneyGoal), paidPct = pct(s.paid, C.moneyGoal), runPct = pct(s.runsDone, s.runsPledged);
+    $("money-bar").setAttribute("aria-valuenow", Math.round(pledgedPct));
+    $("run-bar").setAttribute("aria-valuenow", Math.round(runPct));
+    var setBars = function () {
+      $("money-soft").style.width = pledgedPct + "%";
+      $("money-mid").style.width = unlockedPct + "%";
+      $("money-solid").style.width = paidPct + "%";
+      $("run-fill").style.width = runPct + "%";
+    };
+    if (animate) requestAnimationFrame(function () { requestAnimationFrame(setBars); }); else setBars();
+
+    countUp($("money-big"), s.pledged, animate);
+    countUp($("run-big"), s.runsDone, animate);
+    countUp($("people-big"), s.people, animate);
+    $("n-runners").textContent = s.runners;
+    $("n-followers").textContent = s.followers;
+
+    var dots = $("dots"), shown = Math.min(s.people, 30);
+    dots.textContent = "";
+    for (var i = 0; i < shown; i++) {
+      var dot = document.createElement("span");
+      if (i >= s.runners) dot.className = "f";
+      dots.appendChild(dot);
+    }
+    if (s.people > shown) { var more = document.createElement("em"); more.textContent = "+" + (s.people - shown); dots.appendChild(more); }
+
+    var rows = $("rows"); rows.textContent = "";
+    PL.forEach(function (p) {
+      var done = doneOf(p, own);
+      var li = document.createElement("li"); li.className = "row" + (p.own ? " own" : "");
+      var who = document.createElement("div"); who.className = "who";
+      var nm = document.createElement("b"); nm.textContent = p.name;
+      var sub = document.createElement("span"); sub.textContent = p.follows ? "Zsolt futásaihoz: " + p.runs + " × " + ft(p.amount) : p.runs + " futás × " + ft(p.amount);
+      who.appendChild(nm); who.appendChild(sub);
+      var prog = document.createElement("div"); prog.className = "prog";
+      var bar = document.createElement("div"); bar.className = "bar";
+      var fill = document.createElement("i"); fill.className = "solid"; fill.style.setProperty("--c", "var(--money)"); fill.style.width = pct(done, p.runs) + "%"; fill.style.transition = "none";
+      bar.appendChild(fill);
+      var cap = document.createElement("span"); cap.textContent = (p.follows ? "Zsolt futásaiból lefutva " : "lefutva ") + done + " / " + p.runs + " · befizetve " + ft(p.paid);
+      prog.appendChild(bar); prog.appendChild(cap);
+      var tot = document.createElement("div"); tot.className = "tot"; tot.textContent = ft(p.runs * p.amount);
+      li.appendChild(who); li.appendChild(prog); li.appendChild(tot);
+      rows.appendChild(li);
+    });
+    sendHeight();
+  }
+
+  function init() {
+    var own = PL.filter(function (p) { return p.own; })[0] || PL[0];
+    $("own-runs").textContent = own.runs;
+    $("own-amount").textContent = ft(own.amount);
+    $("deal-runs").textContent = own.runs;
+    $("deal-amount").textContent = ft(own.amount);
+    $("deal-total").textContent = ft(own.runs * own.amount);
+    $("money-goal").textContent = ft(C.moneyGoal);
+    $("updated").textContent = C.updated;
+    $("story").href = C.storyUrl;
+    $("donate").href = C.donateUrl;
+    $("demo").hidden = !C.demo;
+    $("demo2").hidden = !C.demo;
+    $("devlinks").hidden = !C.devLinks;
+    wireForm();
+  }
+
+  /* Csatlakozó űrlap */
+  function wireForm() {
+    var state = { mode: "run", runs: 20, amount: 2000 };
+    var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+    function updateSum() {
+      $("runs-out").textContent = state.runs + " futás";
+      $("sum-runs").textContent = state.runs;
+      $("sum-amount").textContent = state.amount ? ft(state.amount) : "?";
+      $("sum-total").textContent = state.amount ? ft(state.runs * state.amount) : "?";
+    }
+    function applyMode() {
+      var follow = state.mode === "follow", cap = follow ? ownOf(PL).runs : 50;
+      $("runs-lab").textContent = follow ? "Zsolt hány futásához csatlakozol?" : "Hány futással támogatod?";
+      $("runs").max = cap;
+      if (state.runs > cap) { state.runs = cap; $("runs").value = cap; }
+      Array.prototype.forEach.call(document.querySelectorAll(".mode"), function (l) { l.classList.toggle("on", l.querySelector("input").checked); });
+      updateSum();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="mode"]'), function (r) {
+      r.addEventListener("change", function () { state.mode = r.value; applyMode(); });
+    });
+    $("runs").addEventListener("input", function (e) { state.runs = +e.target.value; updateSum(); });
+    chips.forEach(function (c) {
+      c.addEventListener("click", function () {
+        state.amount = +c.dataset.amount; $("amount-custom").value = "";
+        chips.forEach(function (o) { o.setAttribute("aria-pressed", String(o === c)); });
+        updateSum();
+      });
+    });
+    $("amount-custom").addEventListener("input", function (e) {
+      var v = Math.round(+e.target.value);
+      chips.forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+      state.amount = v >= 100 ? v : 0; updateSum();
+    });
+    $("join-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var msg = $("msg"), name = $("name").value.trim().slice(0, 40), anon = $("anon").checked;
+      msg.className = "msg";
+      if (!anon && !name) { msg.className = "msg err"; msg.textContent = "Írd be a neved, vagy jelöld be a névtelen szereplést."; return; }
+      if (!state.amount) { msg.className = "msg err"; msg.textContent = "Válassz összeget, legalább 100 Ft-ot futásonként."; return; }
+      msg.textContent = "A csatlakozás hamarosan nyílik. Addig is: a kampányoldalon közvetlenül is lehet adományozni.";
+      $("name").value = ""; $("anon").checked = false;
+    });
+    applyMode();
+  }
+
+  /* Ha iframe-ben fut, szól a szülőoldalnak a magasságáról, hogy ne legyen görgetősáv. */
+  function sendHeight() {
+    if (parent !== window) parent.postMessage({ type: "futasrekaert-height", height: document.documentElement.scrollHeight }, "*");
+  }
+  addEventListener("load", sendHeight); addEventListener("resize", sendHeight);
+
+  loadData().then(function (d) { C = d.config; PL = d.pledges; init(); render(true); });
+})();
+</script>
+</body>
+</html>
