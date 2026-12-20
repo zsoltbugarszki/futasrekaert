@@ -208,21 +208,21 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
 
 <style>
 .cal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
-.cal header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cal h2{margin:0}
-.cal button{font:600 1rem var(--body);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 14px;cursor:pointer}
-.cal .mon{font:600 1.125rem var(--body);min-width:9em;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.grid b{font:600 .8125rem var(--body);color:var(--muted);text-align:center}
-.d{aspect-ratio:1;border-radius:10px;background:var(--track);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.9375rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.1}
-.d.run{background:var(--run);color:#fff;font-weight:700}
-.d.run small{font-size:.7rem;font-weight:600;opacity:.95}
-.d.blank{background:none}
-.d.today{outline:2px solid var(--money)}
+.cal .calhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cal .calh{margin:0}
+.cal .calbtn{font:600 1rem var(--body);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 14px;cursor:pointer}
+.cal .calmon{font:600 1.125rem var(--body);min-width:9em;text-align:center}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calgrid b{font:600 .8125rem var(--body);color:var(--muted);text-align:center}
+.cday{aspect-ratio:1;border-radius:10px;background:var(--track);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.9375rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.1}
+.cday.run{background:var(--run);color:#fff;font-weight:700}
+.cday.run small{font-size:.7rem;font-weight:600;opacity:.95}
+.cday.blank{background:none}
+.cday.today{outline:2px solid var(--money)}
 </style>
 <section class="cal" aria-labelledby="t-cal">
-  <header><h2 id="t-cal">Futásnaptár</h2><div><button id="cal-prev" aria-label="Előző hónap">&lsaquo;</button> <span class="mon" id="cal-mon"></span> <button id="cal-next" aria-label="Következő hónap">&rsaquo;</button></div></header>
-  <div class="grid" id="cal-grid"></div>
+  <header class="calhead"><h2 class="calh" id="t-cal">Futásnaptár</h2><div><button class="calbtn" id="cal-prev" aria-label="Előző hónap">&lsaquo;</button> <span class="calmon" id="cal-mon"></span> <button class="calbtn" id="cal-next" aria-label="Következő hónap">&rsaquo;</button></div></header>
+  <div class="calgrid" id="cal-grid"></div>
   <p class="note" id="cal-note"></p>
 </section>
 <style>
@@ -421,10 +421,10 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
     ["H","K","Sze","Cs","P","Szo","V"].forEach(function (n) { html += "<b>" + n + "</b>"; });
     var first = (new Date(calY, calM, 1).getDay() + 6) % 7, n = new Date(calY, calM + 1, 0).getDate();
     var t = new Date(), ts = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
-    for (var i = 0; i < first; i++) html += '<div class="d blank"></div>';
+    for (var i = 0; i < first; i++) html += '<div class="cday blank"></div>';
     for (var d = 1; d <= n; d++) {
       var key = calY + "-" + ("0" + (calM + 1)).slice(-2) + "-" + ("0" + d).slice(-2), v = calDays[key];
-      html += '<div class="d' + (v ? " run" : "") + (key === ts ? " today" : "") + '">' + d + (v ? "<small>" + (Math.round(v.km * 10) / 10) + " km</small>" : "") + "</div>";
+      html += '<div class="cday' + (v ? " run" : "") + (key === ts ? " today" : "") + '">' + d + (v ? "<small>" + (Math.round(v.km * 10) / 10) + " km</small>" : "") + "</div>";
     }
     g.innerHTML = html;
     var tot = 0, cnt = 0, k = 0;
