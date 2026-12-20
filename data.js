@@ -46,11 +46,13 @@ function parseCSV(text) {
 function loadData() {
   var base = PLEDGES.slice();
   var own = base.filter(function (p) { return p.own; })[0];
+  var days = [];
   return fetch(SHEET_CSV + "&t=" + Date.now())
     .then(function (r) { if (!r.ok) throw new Error("csv " + r.status); return r.text(); })
     .then(function (text) {
       var rows = parseCSV(text).slice(1);
       rows.forEach(function (r) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(r[8] || "").trim())) days.push({ day: r[8].trim(), runs: Math.round(+r[9]) || 0, km: +r[10] || 0 });
         var name = String(r[0] || "").trim().slice(0, 40);
         var mode = r[3];
         var done = Math.max(0, Math.round(+r[4]) || 0);
@@ -68,9 +70,9 @@ function loadData() {
         if (follows) p.follows = true; else { p.done = Math.min(done, runs); p.km = km; }
         base.push(p);
       });
-      return { config: CONFIG, pledges: base };
+      return { config: CONFIG, pledges: base, days: days };
     })
-    .catch(function () { return { config: CONFIG, pledges: PLEDGES.slice() }; });
+    .catch(function () { return { config: CONFIG, pledges: PLEDGES.slice(), days: [] }; });
 }
 
 /* Ezres tagolás törhetetlen szóközzel (a böngésző a négyjegyű számokat nem tagolja). */
