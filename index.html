@@ -29,6 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 var(-
 .hero p{margin:0 0 12px;max-width:34em}
 .deal{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:16px!important;padding:12px 16px;border-radius:12px;background:var(--track);font:600 1.0625rem/1.3 var(--body);color:var(--muted)}
 .deal b{font:700 1.5rem/1.1 var(--display);color:var(--money);font-variant-numeric:tabular-nums}
+.hint{display:block;margin-top:6px;color:var(--muted);font-size:.875rem}
 .faces{display:flex;gap:12px;align-items:flex-start}
 .faces figure{margin:0;flex:1;min-width:0}
 .faces figcaption{margin-top:8px;font-size:.9375rem;line-height:1.3;text-align:center}
@@ -133,7 +134,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 var(-
 .field{display:flex;flex-direction:column;gap:8px;min-width:0}
 .field.wide{grid-column:1/-1}
 .field>label,.field>.lab{font-weight:600}
-.field input[type=text],.field input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 14px;width:100%}
+.field input[type=text],.field input[type=email],.field input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 14px;width:100%}
 .field input[type=range]{width:100%;accent-color:var(--run)}
 .runs-out{font:700 1.5rem/1 var(--display);color:var(--run);font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -142,7 +143,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 var(-
 .sum{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:14px 18px;border-radius:12px;background:var(--track);color:var(--muted);font-weight:600}
 .sum b{font:700 1.5rem/1.1 var(--display);color:var(--money);font-variant-numeric:tabular-nums}
 .check{display:flex;align-items:center;gap:10px;font-weight:400}
-.check input{width:20px;height:20px;accent-color:var(--run)}
+.check input{flex:none;width:20px;height:20px;accent-color:var(--run)}
 .msg{margin:0;min-height:1.5em;font-weight:600;color:var(--run)}
 .msg.err{color:#c0392b}
 fieldset.field{border:0;padding:0;margin:0}
@@ -170,6 +171,11 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       <label for="name">Neved a listán</label>
       <input type="text" id="name" maxlength="40" autocomplete="name" placeholder="pl. Minta Anna">
     </div>
+    <div class="field wide">
+      <label for="email">E-mail címed</label>
+      <input type="email" id="email" maxlength="80" autocomplete="email" placeholder="pl. nev@example.com" required>
+      <small class="hint">Ezen jelentkezünk, ha a vállalásod megérkezik. Az e-mail címed nem jelenik meg az oldalon.</small>
+    </div>
     <div class="field">
       <label for="runs" id="runs-lab">Hány futással támogatod?</label>
       <span class="runs-out" id="runs-out">20 futás</span>
@@ -189,6 +195,9 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
     <p class="sum"><b id="sum-runs">20</b> futás <span>×</span> <b id="sum-amount">2 000 Ft</b> <span>=</span> <b id="sum-total">40 000 Ft</b></p>
     <div class="field wide">
       <label class="check" for="anon"><input type="checkbox" id="anon"> Névtelenül szeretnék szerepelni a listán</label>
+    </div>
+    <div class="field wide">
+      <label class="check" for="consent"><input type="checkbox" id="consent" required> Hozzájárulok, hogy a nevemet (vagy névtelenül) és a vállalásomat az oldal megjelenítse, az e-mail címemet pedig csak a kampány csapata és Zsolt lássa.</label>
     </div>
     <div class="field wide">
       <button class="btn" type="submit" style="align-self:flex-start">Beküldöm a vállalásomat</button>
