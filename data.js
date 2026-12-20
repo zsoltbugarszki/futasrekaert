@@ -24,8 +24,45 @@ const PLEDGES = [
   { name: "Bugarszki Zsolt", runs: 50, amount: 6000, done: 0, km: 0, paid: 0, own: true }
 ];
 
+/* A csatlakozók a Google Táblázat "Publikus" lapjáról jönnek (csak név, futásszám, összeg, mód; e-mail nincs benne). */
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTv6OkIuJaYAgdkjzb0P1eP-vJg9X3wvwVMK2Fp0ilEkJJuOhgaw-n5f4h5GOZC4NspOxI-JaEat6aD/pub?gid=777001&single=true&output=csv";
+
+function parseCSV(text) {
+  var rows = [], row = [], cell = "", q = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
 function loadData() {
-  return Promise.resolve({ config: CONFIG, pledges: PLEDGES.slice() });
+  var base = PLEDGES.slice();
+  var own = base.filter(function (p) { return p.own; })[0];
+  return fetch(SHEET_CSV + "&t=" + Date.now())
+    .then(function (r) { if (!r.ok) throw new Error("csv " + r.status); return r.text(); })
+    .then(function (text) {
+      var rows = parseCSV(text).slice(1);
+      rows.forEach(function (r) {
+        var name = String(r[0] || "").trim().slice(0, 40);
+        var runs = Math.round(+r[1]), amount = Math.round(+r[2]), follows = r[3] === "follow";
+        if (!name || !(runs >= 1) || !(amount >= 100)) return;
+        runs = Math.min(runs, own ? own.runs : 50);
+        amount = Math.min(amount, 1000000);
+        var p = { name: name, runs: runs, amount: amount, paid: 0 };
+        if (follows) p.follows = true; else { p.done = 0; p.km = 0; }
+        base.push(p);
+      });
+      return { config: CONFIG, pledges: base };
+    })
+    .catch(function () { return { config: CONFIG, pledges: PLEDGES.slice() }; });
 }
 
 /* Ezres tagolás törhetetlen szóközzel (a böngésző a négyjegyű számokat nem tagolja). */
