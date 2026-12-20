@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="Futás">
+<title>Futás rögzítése</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;box-sizing:border-box;font-family:-apple-system,system-ui,sans-serif;background:#fff;color:#111;text-align:center}
+h1{font-size:2rem;margin:0}
+.kod{font-size:1.5rem;color:#444}
+a.btn{display:block;width:100%;max-width:420px;padding:28px 16px;border-radius:20px;background:#c2410c;color:#fff;font-size:1.8rem;font-weight:700;text-decoration:none}
+a.small{color:#444;font-size:1.1rem}
+</style></head><body>
+<h1>Rékáért futok</h1>
+<div class="kod" id="kod"></div>
+<a class="btn" id="go" href="#">Futás rögzítése</a>
+<a class="small" href="index.html">Vissza az oldalra</a>
+<script>
+(function(){
+  var FORM="https://docs.google.com/forms/d/e/1FAIpQLSeduJFq3d2aMNSPYl500NpAj2c8xsJjKYrVNqsee7CMUIw-lQ/viewform?usp=pp_url&entry.685403740=";
+  var k=(new URLSearchParams(location.search).get("kod")||"").toUpperCase();
+  if(!/^RF-\d{3}$/.test(k)){ try{k=localStorage.getItem("kod")||"";}catch(e){} }
+  if(/^RF-\d{3}$/.test(k)){ try{localStorage.setItem("kod",k);}catch(e){} document.getElementById("kod").textContent="Kódod: "+k; document.getElementById("go").href=FORM+encodeURIComponent(k); }
+  else { document.getElementById("kod").textContent="Nincs kód a linkben"; document.getElementById("go").href=FORM.replace(/\?.*/,""); }
+})();
+</script></body></html>
