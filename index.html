@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 var(-
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="loading">
 
 <style>
 .wrap{max-width:960px;margin:0 auto;padding:28px 16px 48px;display:flex;flex-direction:column;gap:24px}
@@ -79,7 +79,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 var(-
 .legend .pd::before,.legend .pr::before{border-radius:50%}
 .legend .pr::before{background:transparent;border:2px solid var(--people)}
 </style>
-<main class="grid" aria-label="Hol tartunk">
+<main class="grid" aria-label="Hol tartunk" id="stats">
   <section class="card money" aria-labelledby="t-money">
     <h2 class="label" id="t-money">Vállalt pénz</h2>
     <p class="big"><span id="money-big">519 500</span><small>Ft</small></p>
@@ -207,6 +207,8 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
 </section>
 
 <style>
+.loading #stats,.loading #rows,.loading #cal-grid{opacity:0}
+#stats,#rows,#cal-grid{transition:opacity .25s}
 .cal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .cal .calhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .cal .calh{margin:0}
@@ -438,7 +440,8 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
     $("cal-next").onclick = function () { calM++; if (calM > 11) { calM = 0; calY++; } drawCal(); };
     drawCal();
   }
-  loadData().then(function (d) { C = d.config; PL = d.pledges; init(); render(true); initCal(d.days); });
+  loadData().then(function (d) { C = d.config; PL = d.pledges; init(); render(true); initCal(d.days); document.body.classList.remove("loading"); });
+  setTimeout(function () { document.body.classList.remove("loading"); }, 5000);
 })();
 </script>
 </body>
