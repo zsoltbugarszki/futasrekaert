@@ -52,12 +52,20 @@ function loadData() {
       var rows = parseCSV(text).slice(1);
       rows.forEach(function (r) {
         var name = String(r[0] || "").trim().slice(0, 40);
-        var runs = Math.round(+r[1]), amount = Math.round(+r[2]), follows = r[3] === "follow";
+        var mode = r[3];
+        var done = Math.max(0, Math.round(+r[4]) || 0);
+        var km = Math.max(0, +r[5] || 0);
+        var paid = Math.max(0, Math.round(+r[6]) || 0);
+        if (mode === "own") {           // a kezdeményező sora: csak a számlálókat vesszük át
+          if (own) { own.done = Math.min(done, own.runs); own.km = km; own.paid = paid; }
+          return;
+        }
+        var runs = Math.round(+r[1]), amount = Math.round(+r[2]), follows = mode === "follow";
         if (!name || !(runs >= 1) || !(amount >= 100)) return;
         runs = Math.min(runs, own ? own.runs : 50);
         amount = Math.min(amount, 1000000);
-        var p = { name: name, runs: runs, amount: amount, paid: 0 };
-        if (follows) p.follows = true; else { p.done = 0; p.km = 0; }
+        var p = { name: name, runs: runs, amount: amount, paid: paid };
+        if (follows) p.follows = true; else { p.done = Math.min(done, runs); p.km = km; }
         base.push(p);
       });
       return { config: CONFIG, pledges: base };
