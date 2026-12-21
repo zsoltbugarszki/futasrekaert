@@ -254,6 +254,23 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
 <p class="note" id="devlinks" hidden>Fejlesztői nézet: <a href="widget.html">a kis állás-sáv, ami a WordPress oldalra kerülne</a></p>
 </div>
 
+<script>
+/* Egyszerű látogatásszámláló: oldalbetöltésenként egy sor a táblázatban, személyes adat nélkül.
+   A saját eszközödön a ?nocount=1 címmel kikapcsolható (a böngésző megjegyzi), ?nocount=0 visszakapcsolja. */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("nocount");
+    if (q === "1") localStorage.setItem("nocount", "1");
+    if (q === "0") localStorage.removeItem("nocount");
+    if (localStorage.getItem("nocount") === "1") return;
+  } catch (e) {}
+  fetch("https://docs.google.com/forms/d/e/1FAIpQLSesCRz2WMpiHnv4C8t5YCDI9t3e_Yche3GDHHimyKuFFE7pQQ/formResponse", {
+    method: "POST", mode: "no-cors",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "entry.140030068=" + encodeURIComponent(innerWidth < 700 ? "telefon" : "gep")
+  }).catch(function () {});
+})();
+</script>
 <script src="data.js"></script>
 <script>
 (function () {
