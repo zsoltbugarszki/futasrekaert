@@ -9,7 +9,6 @@ const CONFIG = {
   pageUrl: "index.html",                          // a teljes oldal címe (GitHub Pages vagy WordPress aloldal)
   storyUrl: "https://rekameggyogyul.org/",
   donateUrl: "https://rekameggyogyul.org/#adomany",
-  payText: "",           // az utalás szövege a jelentkezés utáni üzenetben (kedvezményezett, számlaszám, közlemény szabálya)
   demo: false,           // false: eltűnnek a "minta adatok" jelzések
   devLinks: false        // fejlesztői nézet link az oldal alján (a csak bemutatásra szánt példányban false)
 };

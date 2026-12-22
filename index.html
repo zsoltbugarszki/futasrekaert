@@ -428,7 +428,9 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
           var a = document.createElement("a"); a.href = "futas.html?kod=" + encodeURIComponent(code); a.textContent = "Futás rögzítése a kódoddal kitöltve";
           var d = document.createElement("div"); d.appendChild(a); msg.appendChild(d);
         }
-        add("div", C.payText ? C.payText : "Az utalás részleteit e-mailben is megkapod hamarosan.");
+        var pd = add("div", "Az adományt közvetlenül Réka számlájára utalhatod, a részleteket a kampány oldalán találod: ");
+        var pa = document.createElement("a"); pa.href = C.donateUrl; pa.target = "_blank"; pa.rel = "noopener"; pa.textContent = "rekameggyogyul.org"; pd.appendChild(pa);
+        pd.appendChild(document.createTextNode(". Az utalásnál a közleménybe írd be a kódodat is."));
         add("div", "E-mailben is küldünk egy levelet a kódoddal.");
         $("name").value = ""; $("email").value = ""; $("anon").checked = false; $("consent").checked = false;
         setTimeout(sendHeight, 50);
