@@ -336,7 +336,7 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       var bar = document.createElement("div"); bar.className = "bar";
       var fill = document.createElement("i"); fill.className = "solid"; fill.style.setProperty("--c", "var(--money)"); fill.style.width = pct(done, p.runs) + "%"; fill.style.transition = "none";
       bar.appendChild(fill);
-      var cap = document.createElement("span"); cap.textContent = (p.follows ? "feloldva " : "lefutva ") + done + " / " + p.runs + " · befizetve " + ft(p.paid);
+      var cap = document.createElement("span"); cap.textContent = (p.follows ? "esedékes " : "lefutva ") + done + " / " + p.runs + " · befizetve " + ft(p.paid);
       prog.appendChild(bar); prog.appendChild(cap);
       var tot = document.createElement("div"); tot.className = "tot"; tot.textContent = ft(p.runs * p.amount);
       li.appendChild(who); li.appendChild(prog); li.appendChild(tot);
