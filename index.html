@@ -146,6 +146,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 var(-
 .check input{flex:none;width:20px;height:20px;accent-color:var(--run)}
 .msg{margin:0;min-height:1.5em;font-weight:600;color:var(--run)}
 .msg.err{color:#c0392b}
+.msg div{margin-top:6px;font-weight:500;color:var(--ink)}
+.msg a{color:var(--ink);font-weight:700}
 fieldset.field{border:0;padding:0;margin:0}
 fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -404,7 +406,11 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       var email = $("email").value.trim();
       if (!/^\S+@\S+\.\S+$/.test(email)) { msg.className = "msg err"; msg.textContent = "Írd be az e-mail címedet, hogy tudjunk jelentkezni."; return; }
       if (!$("consent").checked) { msg.className = "msg err"; msg.textContent = "A beküldéshez jelöld be a hozzájárulást."; return; }
+      var ALPHA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", code = "RF-";
+      for (var ci = 0; ci < 4; ci++) code += ALPHA.charAt(Math.floor(Math.random() * ALPHA.length));
+      var isRunner = state.mode !== "follow";
       var fd = new URLSearchParams();
+      fd.set("entry.1406127327", code);
       fd.set("entry.1507104105", name || "(névtelen)");
       fd.set("entry.2030379210", email);
       fd.set("entry.2096949363", state.mode === "follow" ? "Futókhoz adományokkal csatlakozom" : "Magam is futok");
@@ -414,7 +420,16 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       fd.set("entry.704540170", "igen");
       var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
       fetch(FORM_URL, { method: "POST", mode: "no-cors", body: fd }).then(function () {
-        msg.textContent = "Köszönjük, megkaptuk a vállalásodat! E-mailben jelentkezünk, és megírjuk, hogyan utalhatod át az összeget a kampány számlájára.";
+        msg.textContent = "";
+        var add = function (tag, text, cls) { var el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; msg.appendChild(el); return el; };
+        add("strong", "Köszönjük, megkaptuk a vállalásodat!");
+        add("div", "A kódod: " + code + " (mentsd el vagy fotózd le, ezzel tudsz futásokat rögzíteni és befizetni).");
+        if (isRunner) {
+          var a = document.createElement("a"); a.href = "futas.html?kod=" + encodeURIComponent(code); a.textContent = "Futás rögzítése a kódoddal kitöltve";
+          var d = document.createElement("div"); d.appendChild(a); msg.appendChild(d);
+        }
+        add("div", C.payText ? C.payText : "Az utalás részleteit e-mailben is megkapod hamarosan.");
+        add("div", "E-mailben is küldünk egy levelet a kódoddal.");
         $("name").value = ""; $("email").value = ""; $("anon").checked = false; $("consent").checked = false;
         setTimeout(sendHeight, 50);
       }).catch(function () {
