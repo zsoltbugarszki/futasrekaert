@@ -379,7 +379,8 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
     }
     function applyMode() {
       var follow = state.mode === "follow", cap = 50;
-      $("runs-lab").textContent = "Hány futással támogatod?";
+      $("runs-lab").textContent = follow ? "Hány futást támogatsz?" : "Hány futással támogatod?";
+      $("amount-lab").textContent = follow ? "Mekkora összeggel futásonként?" : "Mennyivel futásonként?";
       $("runs").max = cap;
       if (state.runs > cap) { state.runs = cap; $("runs").value = cap; }
       Array.prototype.forEach.call(document.querySelectorAll(".mode"), function (l) { l.classList.toggle("on", l.querySelector("input").checked); });
