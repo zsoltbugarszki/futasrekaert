@@ -165,8 +165,8 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
     <fieldset class="field wide">
       <legend>Hogyan csatlakozol?</legend>
       <div class="modes">
-        <label class="mode on"><input type="radio" name="mode" value="run" checked><span><b>Magam is futok</b><small>Magam is futok és felajánlást teszek.</small></span></label>
-        <label class="mode"><input type="radio" name="mode" value="follow"><span><b>Futókhoz adományokkal csatlakozom</b><small>A futások oldják fel a vállalásomat.</small></span></label>
+        <label class="mode on"><input type="radio" name="mode" value="run" checked><span><b>Magam is futok</b><small>Én is futok. Minden futásom után adok egy általam választott összeget.</small></span></label>
+        <label class="mode"><input type="radio" name="mode" value="follow"><span><b>Futókhoz adományokkal csatlakozom</b><small>Nem futok, de minden lefutott futás után (bármelyik csatlakozó futóé) adok egy általam választott összeget.</small></span></label>
       </div>
     </fieldset>
     <div class="field wide">
@@ -194,6 +194,7 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       </div>
       <input type="number" id="amount-custom" min="100" step="100" inputmode="numeric" placeholder="Más összeg, Ft" aria-label="Más összeg forintban">
     </div>
+    <p class="hint" id="mode-help" style="grid-column:1/-1;margin:0;color:var(--muted)"></p>
     <p class="sum"><b id="sum-runs">20</b> futás <span>×</span> <b id="sum-amount">2 000 Ft</b> <span>=</span> <b id="sum-total">40 000 Ft</b></p>
     <div class="field wide">
       <label class="check" for="anon"><input type="checkbox" id="anon"> Névtelenül szeretnék szerepelni a listán</label>
@@ -330,13 +331,13 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       var li = document.createElement("li"); li.className = "row" + (p.own ? " own" : "");
       var who = document.createElement("div"); who.className = "who";
       var nm = document.createElement("b"); nm.textContent = p.name;
-      var sub = document.createElement("span"); sub.textContent = p.follows ? "Futókhoz: " + p.runs + " × " + ft(p.amount) : p.runs + " futás × " + ft(p.amount);
+      var sub = document.createElement("span"); sub.textContent = p.follows ? "Támogató: minden futás után " + ft(p.amount) + ", legfeljebb " + p.runs + " futásig" : p.runs + " futás × " + ft(p.amount);
       who.appendChild(nm); who.appendChild(sub);
       var prog = document.createElement("div"); prog.className = "prog";
       var bar = document.createElement("div"); bar.className = "bar";
       var fill = document.createElement("i"); fill.className = "solid"; fill.style.setProperty("--c", "var(--money)"); fill.style.width = pct(done, p.runs) + "%"; fill.style.transition = "none";
       bar.appendChild(fill);
-      var cap = document.createElement("span"); cap.textContent = (p.follows ? "esedékes " : "lefutva ") + done + " / " + p.runs + " · befizetve " + ft(p.paid);
+      var cap = document.createElement("span"); cap.textContent = (p.follows ? "esedékes " : "lefutva ") + done + " / " + p.runs + (p.follows ? " futás" : "") + " · befizetve " + ft(p.paid);
       prog.appendChild(bar); prog.appendChild(cap);
       var tot = document.createElement("div"); tot.className = "tot"; tot.textContent = ft(p.runs * p.amount);
       li.appendChild(who); li.appendChild(prog); li.appendChild(tot);
@@ -371,6 +372,10 @@ fieldset.field legend{padding:0;margin-bottom:8px;font-weight:600}
       $("sum-runs").textContent = state.runs;
       $("sum-amount").textContent = state.amount ? ft(state.amount) : "?";
       $("sum-total").textContent = state.amount ? ft(state.runs * state.amount) : "?";
+      var am = state.amount ? ft(state.amount) : "a választott összeg", tt = state.amount ? ft(state.runs * state.amount) : "?";
+      $("mode-help").textContent = state.mode === "follow"
+        ? "Így működik: nem kell futnod. Amikor a futók lefutnak egy futást, abból " + am + " esedékes tőled, legfeljebb " + state.runs + " futásig, összesen " + tt + ". Az oldalon látod, hány futás után mennyi esedékes."
+        : "Így működik: minden futásod után " + am + " esedékes tőled, legfeljebb " + state.runs + " futásig, összesen " + tt + ". Az oldalon látod, hányat futottál le.";
     }
     function applyMode() {
       var follow = state.mode === "follow", cap = 50;
